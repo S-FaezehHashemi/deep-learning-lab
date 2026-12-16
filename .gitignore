@@ -1,0 +1,31 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+
+# Model files
+*.pth
+*.pt
+*.h5
+
+# Secrets
+.env
