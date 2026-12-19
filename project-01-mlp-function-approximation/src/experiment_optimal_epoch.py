@@ -38,6 +38,22 @@ print("Training started...")
 train_history, val_history = model.train_with_validation(X_train, y_train,X_val, y_val,epochs=epochs)
 print("Training completed")
 
+
+# ارزیابی نهایی روی Train, Validation, و Test 
+
+y_train_pred = model.forward(X_train)
+y_val_pred = model.forward(X_val)
+y_test_pred = model.forward(X_test)
+
+train_mse = model.calculate_loss(y_train, y_train_pred)
+val_mse = model.calculate_loss(y_val, y_val_pred)
+test_mse = model.calculate_loss(y_test, y_test_pred)
+
+print("\n========== Final Model Evaluation ==========")
+print(f"Training MSE:   {train_mse:.8f}")
+print(f"Validation MSE: {val_mse:.8f}")
+print(f"Test MSE:       {test_mse:.8f}")
+
 # پیدا کردن ایپاک بهینه با  validation MSE
 best_epoch = int(np.argmin(val_history)) + 1
 best_val_mse = min(val_history)
@@ -69,28 +85,14 @@ history_df = pd.DataFrame({"Epoch": range(1, epochs + 1),"Training MSE": train_h
 history_df.to_csv(results_dir / "z1_epoch_history.csv",index=False)
 print("\nResults saved successfully.")
 
-
-# 9. Analyze convergence
 last_1000_val = val_history[-1000:]
 last_1000_train = train_history[-1000:]
 
 print("\n========== Convergence Analysis ==========")
 
 print(
-    "Last 1000 epochs - Training MSE range:",
-    f"{min(last_1000_train):.10f}",
-    "to",
-    f"{max(last_1000_train):.10f}"
-)
+    "Last 1000 epochs - Training MSE range:",f"{min(last_1000_train):.10f}","to",f"{max(last_1000_train):.10f}")
 
-print(
-    "Last 1000 epochs - Validation MSE range:",
-    f"{min(last_1000_val):.10f}",
-    "to",
-    f"{max(last_1000_val):.10f}"
-)
+print("Last 1000 epochs - Validation MSE range:",f"{min(last_1000_val):.10f}","to",f"{max(last_1000_val):.10f}")
 
-print(
-    "Validation improvement in last 1000 epochs:",
-    f"{last_1000_val[0] - last_1000_val[-1]:.10f}"
-)
+print("Validation improvement in last 1000 epochs:",f"{last_1000_val[0] - last_1000_val[-1]:.10f}")
