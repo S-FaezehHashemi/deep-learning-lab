@@ -125,6 +125,43 @@ class MLP:
         return loss_history
 
 
+    
+    def train_online(self, X_train, y_train, X_val, y_val, epochs=1000):
+        train_history = []
+        val_history = []
+
+        rng = np.random.default_rng(42)
+
+        for epoch in range(epochs):
+
+            # Shuffle training samples at each epoch
+            indices = rng.permutation(len(X_train))
+
+            for i in indices:
+                X_sample = X_train[i:i+1]
+                y_sample = y_train[i:i+1]
+
+                y_pred = self.forward(X_sample)
+                self.backward(X_sample, y_sample, y_pred)
+                self.update_parameters()
+
+            train_predictions = self.forward(X_train)
+            train_loss = self.calculate_loss(
+                y_train, train_predictions
+            )
+
+            val_predictions = self.forward(X_val)
+            val_loss = self.calculate_loss(
+                y_val, val_predictions
+            )
+
+            train_history.append(train_loss)
+            val_history.append(val_loss)
+
+        return train_history, val_history
+
+
+
     def train_with_validation(self, X_train, y_train, X_val, y_val, epochs=10000):
         """
         Train the MLP and track training and validation MSE.
