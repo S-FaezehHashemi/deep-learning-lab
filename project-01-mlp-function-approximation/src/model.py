@@ -21,17 +21,9 @@ class MLP:
         rng = np.random.default_rng(random_seed)
 
         # Xavier initialization
-        self.W1 = rng.normal(
-            0,
-            np.sqrt(1 / input_size),
-            (input_size, hidden_size)
-        )
+        self.W1 = rng.normal(0,np.sqrt(1 / input_size),(input_size, hidden_size))
 
-        self.W2 = rng.normal(
-            0,
-            np.sqrt(1 / hidden_size),
-            (hidden_size, output_size)
-        )
+        self.W2 = rng.normal(0,np.sqrt(1 / hidden_size),(hidden_size, output_size))
 
         # Bias initialization
         self.b1 = np.zeros((1, hidden_size))
@@ -131,3 +123,36 @@ class MLP:
             self.update_parameters()
 
         return loss_history
+
+
+    def train_with_validation(self, X_train, y_train, X_val, y_val, epochs=10000):
+        """
+        Train the MLP and track training and validation MSE.
+        """
+
+        train_history = []
+        val_history = []
+
+        for epoch in range(epochs):
+
+            # Forward propagation on training data
+            y_train_pred = self.forward(X_train)
+
+            # Backpropagation
+            self.backward(X_train, y_train, y_train_pred)
+
+            # Update parameters
+            self.update_parameters()
+
+            # Evaluate training data after update
+            train_predictions = self.forward(X_train)
+            train_loss = self.calculate_loss(y_train, train_predictions)
+
+            # Evaluate validation data
+            val_predictions = self.forward(X_val)
+            val_loss = self.calculate_loss(y_val, val_predictions)
+
+            train_history.append(train_loss)
+            val_history.append(val_loss)
+
+        return train_history, val_history
