@@ -114,6 +114,7 @@ class DeepMLP:
             self.b2 -= learning_rate * db2
             self.b3 -= learning_rate * db3
 
+    
     def train_with_validation(
         self,
         X_train,
@@ -123,25 +124,33 @@ class DeepMLP:
         epochs=1000,
         learning_rate=0.01
     ):
-        """Full Batch Propagation: one update per epoch."""
+        """Full Back Propagation with best-weight restoration."""
 
         history = {
             "train_loss": [],
             "val_loss": []
         }
 
+        best_val_loss = float("inf")
+        best_epoch = 0
+        best_parameters = None
+
         for epoch in range(epochs):
+
+            # Forward propagation on all training samples
             y_pred = self.forward(X_train)
 
+            # Calculate average gradients
             gradients = self.backward(
                 X_train, y_train, y_pred
             )
 
+            # One update using averaged gradients
             self.update_parameters(
                 gradients, learning_rate
             )
 
-            # Evaluate after the update
+            # Evaluate after update
             train_pred = self.forward(X_train)
             val_pred = self.forward(X_val)
 
@@ -154,6 +163,21 @@ class DeepMLP:
 
             history["train_loss"].append(train_loss)
             history["val_loss"].append(val_loss)
+
+            # Save best model parameters
+            if np.isfinite(val_loss) and val_loss < best_val_loss:
+
+                best_val_loss = val_loss
+                best_epoch = epoch + 1
+
+                best_parameters = [
+                    self.W1.copy(),
+                    self.b1.copy(),
+                    self.W2.copy(),
+                    self.b2.copy(),
+                    self.W3.copy(),
+                    self.b3.copy()
+                ]
 
             if (epoch + 1) % 100 == 0:
                 print(
@@ -162,66 +186,28 @@ class DeepMLP:
                     f"Validation Loss: {val_loss:.6f}"
                 )
 
-        return history
+        # Restore best weights
+        if best_parameters is not None:
 
-    def train_online(
-        self,
-        X_train,
-        y_train,
-        X_val,
-        y_val,
-        epochs=100,
-        learning_rate=0.001,
-        seed=42
-    ):
-        """Online Backpropagation: one update per sample."""
+            (
+                self.W1,
+                self.b1,
+                self.W2,
+                self.b2,
+                self.W3,
+                self.b3
+            ) = best_parameters
 
-        rng = np.random.default_rng(seed)
-
-        history = {
-            "train_loss": [],
-            "val_loss": []
-        }
-
-        n_samples = X_train.shape[0]
-
-        for epoch in range(epochs):
-
-            indices = rng.permutation(n_samples)
-
-            for idx in indices:
-                X_sample = X_train[idx:idx + 1]
-                y_sample = y_train[idx:idx + 1]
-
-                y_pred = self.forward(X_sample)
-
-                gradients = self.backward(
-                    X_sample, y_sample, y_pred
-                )
-
-                self.update_parameters(
-                    gradients, learning_rate
-                )
-
-            # Evaluate after completing the epoch
-            train_pred = self.forward(X_train)
-            val_pred = self.forward(X_val)
-
-            train_loss = self.calculate_loss(
-                y_train, train_pred
-            )
-            val_loss = self.calculate_loss(
-                y_val, val_pred
+        else:
+            raise FloatingPointError(
+                "Training failed: no finite validation loss."
             )
 
-            history["train_loss"].append(train_loss)
-            history["val_loss"].append(val_loss)
+        history["best_epoch"] = best_epoch
+        history["best_val_loss"] = best_val_loss
 
-            if (epoch + 1) % 10 == 0:
-                print(
-                    f"Epoch {epoch + 1}/{epochs} | "
-                    f"Train Loss: {train_loss:.6f} | "
-                    f"Validation Loss: {val_loss:.6f}"
-                )
+        print(
+            f"\nBest model restored from epoch {best_epoch}"
+        )
 
         return history
