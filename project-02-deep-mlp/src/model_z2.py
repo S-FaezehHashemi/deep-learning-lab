@@ -211,3 +211,114 @@ class DeepMLP:
         )
 
         return history
+
+
+    def train_online(
+        self,
+        X_train,
+        y_train,
+        X_val,
+        y_val,
+        epochs=1000,
+        learning_rate=0.001
+    ):
+        """Online Back Propagation with best-weight restoration."""
+
+        history = {
+            "train_loss": [],
+            "val_loss": []
+        }
+
+        best_val_loss = float("inf")
+        best_epoch = 0
+        best_parameters = None
+
+        n_samples = X_train.shape[0]
+        rng = np.random.default_rng(42)
+        for epoch in range(epochs):
+
+            # Shuffle training samples
+            indices = rng.permutation(n_samples)
+            # Online BP: update weights after each sample
+            for i in indices:
+
+                X_sample = X_train[i:i + 1]
+                y_sample = y_train[i:i + 1]
+
+                y_pred = self.forward(X_sample)
+
+                gradients = self.backward(
+                    X_sample,
+                    y_sample,
+                    y_pred
+                )
+
+                self.update_parameters(
+                    gradients,
+                    learning_rate
+                )
+
+            # Evaluate after completing the epoch
+            train_pred = self.forward(X_train)
+            val_pred = self.forward(X_val)
+
+            train_loss = self.calculate_loss(
+                y_train,
+                train_pred
+            )
+
+            val_loss = self.calculate_loss(
+                y_val,
+                val_pred
+            )
+
+            history["train_loss"].append(train_loss)
+            history["val_loss"].append(val_loss)
+
+            # Save best model parameters
+            if np.isfinite(val_loss) and val_loss < best_val_loss:
+
+                best_val_loss = val_loss
+                best_epoch = epoch + 1
+
+                best_parameters = [
+                    self.W1.copy(),
+                    self.b1.copy(),
+                    self.W2.copy(),
+                    self.b2.copy(),
+                    self.W3.copy(),
+                    self.b3.copy()
+                ]
+
+            if (epoch + 1) % 10 == 0:
+                print(
+                    f"Epoch {epoch + 1}/{epochs} | "
+                    f"Train Loss: {train_loss:.6f} | "
+                    f"Validation Loss: {val_loss:.6f}"
+                )
+
+        # Restore best weights
+        if best_parameters is not None:
+
+            (
+                self.W1,
+                self.b1,
+                self.W2,
+                self.b2,
+                self.W3,
+                self.b3
+            ) = best_parameters
+
+        else:
+            raise FloatingPointError(
+                "Training failed: no finite validation loss."
+            )
+
+        history["best_epoch"] = best_epoch
+        history["best_val_loss"] = best_val_loss
+
+        print(
+            f"\nBest model restored from epoch {best_epoch}"
+        )
+
+        return history
