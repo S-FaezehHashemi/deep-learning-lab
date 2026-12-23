@@ -128,8 +128,3 @@ Refer to the individual project reports for detailed implementation and experime
 
 **Seyedeh Faezeh Hashemi**
 
-Deep Learning Course Projects
-
----
-
-*This repository is continuously developed as a practical learning portfolio in Deep Learning.*
