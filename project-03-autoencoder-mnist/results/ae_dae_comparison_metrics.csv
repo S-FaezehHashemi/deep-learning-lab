@@ -1,0 +1,4 @@
+Model,Evaluation Input,MSE
+Autoencoder,Clean images,0.009927618814001279
+Autoencoder,Noisy images,0.047268066343969226
+Denoising Autoencoder,Noisy images,0.012744098577694016
