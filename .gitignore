@@ -29,3 +29,6 @@ Thumbs.db
 
 # Secrets
 .env
+
+# MNIST dataset
+project-03-autoencoder-mnist/data/
